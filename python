@@ -1,0 +1,329 @@
+import tkinter as tk
+from tkinter import messagebox
+import datetime
+import math
+import time
+
+# Dicionários para simular o banco de dados
+estoque = {}
+clientes = {}
+mercadorias = {}
+
+# --- Configurações de Estilo (como se fosse o "CSS" do Tkinter) ---
+# Cores
+COR_FUNDO = "#383838"      # Cinza escuro
+COR_BOTAO = "#5c5c5c"      # Cinza médio
+COR_TEXTO_CLARO = "white"
+COR_TEXTO_ESCURO = "#1c1c1c" # Cinza bem escuro
+COR_BORDA = "#4a4a4a"      # Cinza levemente mais claro
+
+# Fontes
+FONTE_TITULO = ("Helvetica", 16, "bold")
+FONTE_LABEL = ("Helvetica", 12)
+FONTE_BOTAO = ("Helvetica", 12, "bold")
+
+# --- Janela Principal ---
+def janela_principal():
+    """Cria a janela principal do programa."""
+    root = tk.Tk()
+    root.title("Gestão de Estoque e Clientes")
+    root.geometry("400x350")
+    root.config(bg=COR_FUNDO)
+    
+    label_titulo = tk.Label(root, text="Menu Principal", font=FONTE_TITULO, bg=COR_FUNDO, fg=COR_TEXTO_CLARO)
+    label_titulo.pack(pady=15)
+
+    # Botões para as funcionalidades
+    estilo_botoes = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    btn_estoque = tk.Button(root, text="Gestão de Estoque", **estilo_botoes, command=janela_estoque)
+    btn_estoque.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+    btn_clientes = tk.Button(root, text="Gestão de Clientes", **estilo_botoes, command=janela_clientes)
+    btn_clientes.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+    
+    btn_mercadorias = tk.Button(root, text="Gestão de Mercadorias", **estilo_botoes, command=janela_mercadorias)
+    btn_mercadorias.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+    btn_ver_clientes_main = tk.Button(root, text="Ver Clientes Cadastrados", **estilo_botoes, command=ver_clientes_do_menu)
+    btn_ver_clientes_main.pack(pady=10, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+    root.mainloop()
+
+# --- Funções de Estoque ---
+def janela_estoque():
+    """Cria a janela para gerenciar o estoque (entrada, saída, ver)."""
+    estoque_win = tk.Toplevel()
+    estoque_win.title("Gestão de Estoque")
+    estoque_win.geometry("300x200")
+    estoque_win.config(bg=COR_FUNDO)
+    
+    tk.Label(estoque_win, text="Gestão de Estoque", font=FONTE_TITULO, bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+    
+    estilo_botoes_estoque = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    btn_entrada = tk.Button(estoque_win, text="Entrada de Mercadoria", **estilo_botoes_estoque, command=entrada_mercadoria)
+    btn_entrada.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+    
+    btn_saida = tk.Button(estoque_win, text="Saída de Mercadoria", **estilo_botoes_estoque, command=saida_mercadoria)
+    btn_saida.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+    btn_ver_estoque = tk.Button(estoque_win, text="Ver Estoque", **estilo_botoes_estoque, command=ver_estoque)
+    btn_ver_estoque.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+def entrada_mercadoria():
+    """Adiciona uma mercadoria ao estoque."""
+    ent_win = tk.Toplevel()
+    ent_win.title("Entrada de Mercadoria")
+    ent_win.geometry("400x250")
+    ent_win.config(bg=COR_FUNDO)
+
+    estilo_labels = {'bg': COR_FUNDO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_LABEL}
+    estilo_entries = {'bg': "white", 'fg': COR_TEXTO_ESCURO, 'relief': 'flat'}
+    estilo_botoes_acao = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    tk.Label(ent_win, text="Nome da Mercadoria:", **estilo_labels).pack(pady=5)
+    nome_entry = tk.Entry(ent_win, **estilo_entries)
+    nome_entry.pack(pady=5)
+
+    tk.Label(ent_win, text="Quantidade:", **estilo_labels).pack(pady=5)
+    qtd_entry = tk.Entry(ent_win, **estilo_entries)
+    qtd_entry.pack(pady=5)
+
+    def adicionar():
+        nome = nome_entry.get().strip()
+        try:
+            quantidade = int(qtd_entry.get())
+            if nome in estoque:
+                estoque[nome] += quantidade
+            else:
+                estoque[nome] = quantidade
+            messagebox.showinfo("Sucesso", f"{quantidade} unidades de {nome} adicionadas.")
+            ent_win.destroy()
+        except ValueError:
+            messagebox.showerror("Erro", "Quantidade inválida. Digite um número.")
+
+    btn_adicionar = tk.Button(ent_win, text="Adicionar", **estilo_botoes_acao, command=adicionar)
+    btn_adicionar.pack(pady=10)
+
+def saida_mercadoria():
+    """Retira uma mercadoria do estoque."""
+    saida_win = tk.Toplevel()
+    saida_win.title("Saída de Mercadoria")
+    saida_win.geometry("400x250")
+    saida_win.config(bg=COR_FUNDO)
+
+    estilo_labels = {'bg': COR_FUNDO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_LABEL}
+    estilo_entries = {'bg': "white", 'fg': COR_TEXTO_ESCURO, 'relief': 'flat'}
+    estilo_botoes_acao = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    tk.Label(saida_win, text="Nome da Mercadoria:", **estilo_labels).pack(pady=5)
+    nome_entry = tk.Entry(saida_win, **estilo_entries)
+    nome_entry.pack(pady=5)
+
+    tk.Label(saida_win, text="Quantidade:", **estilo_labels).pack(pady=5)
+    qtd_entry = tk.Entry(saida_win, **estilo_entries)
+    qtd_entry.pack(pady=5)
+
+    def remover():
+        nome = nome_entry.get().strip()
+        try:
+            quantidade = int(qtd_entry.get())
+            if nome not in estoque:
+                messagebox.showerror("Erro", f"Mercadoria '{nome}' não encontrada no estoque.")
+            elif estoque[nome] < quantidade:
+                messagebox.showerror("Erro", "Quantidade insuficiente em estoque.")
+            else:
+                estoque[nome] -= quantidade
+                if estoque[nome] == 0:
+                    del estoque[nome]
+                messagebox.showinfo("Sucesso", f"{quantidade} unidades de {nome} removidas.")
+                saida_win.destroy()
+        except ValueError:
+            messagebox.showerror("Erro", "Quantidade inválida. Digite um número.")
+    
+    btn_remover = tk.Button(saida_win, text="Remover", **estilo_botoes_acao, command=remover)
+    btn_remover.pack(pady=10)
+
+def ver_estoque():
+    """Mostra o estoque atual."""
+    ver_win = tk.Toplevel()
+    ver_win.title("Estoque Atual")
+    ver_win.geometry("400x300")
+    ver_win.config(bg=COR_FUNDO)
+    
+    if not estoque:
+        tk.Label(ver_win, text="O estoque está vazio.", bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+    else:
+        estoque_str = "\n".join([f"{mercadoria}: {quantidade}" for mercadoria, quantidade in estoque.items()])
+        label_estoque = tk.Label(ver_win, text=estoque_str, justify=tk.LEFT, font=("Courier", 12), bg=COR_FUNDO, fg=COR_TEXTO_CLARO)
+        label_estoque.pack(pady=10, padx=10)
+    
+# --- Funções de Clientes ---
+def janela_clientes():
+    """Cria a janela para gerenciar clientes."""
+    cli_win = tk.Toplevel()
+    cli_win.title("Gestão de Clientes")
+    cli_win.geometry("400x200")
+    cli_win.config(bg=COR_FUNDO)
+    
+    tk.Label(cli_win, text="Gestão de Clientes", font=FONTE_TITULO, bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+    
+    estilo_botoes_clientes = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    btn_cadastrar_cli = tk.Button(cli_win, text="Cadastrar Novo Cliente", **estilo_botoes_clientes, command=cadastrar_cliente)
+    btn_cadastrar_cli.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+    
+    btn_ver_cli = tk.Button(cli_win, text="Ver Todos os Clientes", **estilo_botoes_clientes, command=ver_clientes)
+    btn_ver_cli.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+def cadastrar_cliente():
+    """Abre a janela para o cadastro de um novo cliente."""
+    cad_cli_win = tk.Toplevel()
+    cad_cli_win.title("Cadastrar Novo Cliente")
+    cad_cli_win.geometry("400x300")
+    cad_cli_win.config(bg=COR_FUNDO)
+
+    estilo_labels = {'bg': COR_FUNDO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_LABEL}
+    estilo_entries = {'bg': "white", 'fg': COR_TEXTO_ESCURO, 'relief': 'flat'}
+    estilo_botoes_acao = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    tk.Label(cad_cli_win, text="Nome Completo:", **estilo_labels).pack(pady=5)
+    nome_entry = tk.Entry(cad_cli_win, **estilo_entries)
+    nome_entry.pack(pady=5)
+
+    tk.Label(cad_cli_win, text="CPF:", **estilo_labels).pack(pady=5)
+    cpf_entry = tk.Entry(cad_cli_win, **estilo_entries)
+    cpf_entry.pack(pady=5)
+
+    tk.Label(cad_cli_win, text="Endereço:", **estilo_labels).pack(pady=5)
+    endereco_entry = tk.Entry(cad_cli_win, **estilo_entries)
+    endereco_entry.pack(pady=5)
+
+    def salvar_cliente():
+        nome = nome_entry.get().strip()
+        cpf = cpf_entry.get().strip()
+        endereco = endereco_entry.get().strip()
+        if nome and cpf:
+            clientes[cpf] = {"nome": nome, "endereco": endereco}
+            messagebox.showinfo("Sucesso", f"Cliente {nome} cadastrado com sucesso!")
+            cad_cli_win.destroy()
+        else:
+            messagebox.showerror("Erro", "Nome e CPF são obrigatórios.")
+
+    btn_salvar = tk.Button(cad_cli_win, text="Cadastrar", **estilo_botoes_acao, command=salvar_cliente)
+    btn_salvar.pack(pady=10)
+
+def ver_clientes():
+    """Mostra todos os clientes cadastrados."""
+    ver_cli_win = tk.Toplevel()
+    ver_cli_win.title("Clientes Cadastrados")
+    ver_cli_win.geometry("400x300")
+    ver_cli_win.config(bg=COR_FUNDO)
+
+    if not clientes:
+        tk.Label(ver_cli_win, text="Nenhum cliente cadastrado.", bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+    else:
+        clientes_str = ""
+        for cpf, dados in clientes.items():
+            clientes_str += f"Nome: {dados['nome']}\n"
+            clientes_str += f"CPF: {cpf}\n"
+            clientes_str += f"Endereço: {dados['endereco']}\n"
+            clientes_str += "-" * 20 + "\n"
+        
+        label_clientes = tk.Label(ver_cli_win, text=clientes_str, justify=tk.LEFT, font=("Courier", 12), bg=COR_FUNDO, fg=COR_TEXTO_CLARO)
+        label_clientes.pack(pady=10, padx=10)
+
+def ver_clientes_do_menu():
+    """Mostra todos os clientes cadastrados em uma nova janela a partir do menu principal."""
+    ver_cli_win = tk.Toplevel()
+    ver_cli_win.title("Clientes Cadastrados")
+    ver_cli_win.geometry("400x300")
+    ver_cli_win.config(bg=COR_FUNDO)
+    
+    tk.Label(ver_cli_win, text="Lista de Clientes", font=FONTE_TITULO, bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+
+    if not clientes:
+        tk.Label(ver_cli_win, text="Nenhum cliente cadastrado.", bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+    else:
+        clientes_str = ""
+        for cpf, dados in clientes.items():
+            clientes_str += f"Nome: {dados['nome']}\n"
+            clientes_str += f"CPF: {cpf}\n"
+            clientes_str += f"Endereço: {dados['endereco']}\n"
+            clientes_str += "-" * 20 + "\n"
+        
+        label_clientes = tk.Label(ver_cli_win, text=clientes_str, justify=tk.LEFT, font=("Courier", 12), bg=COR_FUNDO, fg=COR_TEXTO_CLARO)
+        label_clientes.pack(pady=10, padx=10)
+
+# --- Funções de Mercadorias ---
+def janela_mercadorias():
+    """Cria a janela para gerenciar mercadorias."""
+    mer_win = tk.Toplevel()
+    mer_win.title("Gestão de Mercadorias")
+    mer_win.geometry("400x200")
+    mer_win.config(bg=COR_FUNDO)
+
+    tk.Label(mer_win, text="Gestão de Mercadorias", font=FONTE_TITULO, bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+    
+    estilo_botoes_mercadorias = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    btn_cadastrar_mer = tk.Button(mer_win, text="Cadastrar Nova Mercadoria", **estilo_botoes_mercadorias, command=cadastrar_mercadoria)
+    btn_cadastrar_mer.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+    btn_ver_mer = tk.Button(mer_win, text="Ver Todas as Mercadorias", **estilo_botoes_mercadorias, command=ver_mercadorias)
+    btn_ver_mer.pack(pady=5, ipadx=5, ipady=5, fill=tk.X, padx=20)
+
+def cadastrar_mercadoria():
+    """Abre a janela para o cadastro de uma nova mercadoria."""
+    cad_mer_win = tk.Toplevel()
+    cad_mer_win.title("Cadastrar Nova Mercadoria")
+    cad_mer_win.geometry("400x300")
+    cad_mer_win.config(bg=COR_FUNDO)
+    
+    estilo_labels = {'bg': COR_FUNDO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_LABEL}
+    estilo_entries = {'bg': "white", 'fg': COR_TEXTO_ESCURO, 'relief': 'flat'}
+    estilo_botoes_acao = {'bg': COR_BOTAO, 'fg': COR_TEXTO_CLARO, 'font': FONTE_BOTAO, 'relief': 'flat', 'bd': 0, 'activebackground': COR_BORDA, 'activeforeground': COR_TEXTO_CLARO}
+
+    tk.Label(cad_mer_win, text="Nome da Mercadoria:", **estilo_labels).pack(pady=5)
+    nome_entry = tk.Entry(cad_mer_win, **estilo_entries)
+    nome_entry.pack(pady=5)
+
+    tk.Label(cad_mer_win, text="Fornecedor:", **estilo_labels).pack(pady=5)
+    fornecedor_entry = tk.Entry(cad_mer_win, **estilo_entries)
+    fornecedor_entry.pack(pady=5)
+
+    def salvar_mercadoria():
+        nome = nome_entry.get().strip()
+        fornecedor = fornecedor_entry.get().strip()
+        if nome and fornecedor:
+            mercadorias[nome] = {"fornecedor": fornecedor}
+            messagebox.showinfo("Sucesso", f"Mercadoria {nome} cadastrada!")
+            cad_mer_win.destroy()
+        else:
+            messagebox.showerror("Erro", "Nome e Fornecedor são obrigatórios.")
+
+    btn_salvar = tk.Button(cad_mer_win, text="Cadastrar", **estilo_botoes_acao, command=salvar_mercadoria)
+    btn_salvar.pack(pady=10)
+
+def ver_mercadorias():
+    """Mostra todas as mercadorias cadastradas."""
+    ver_mer_win = tk.Toplevel()
+    ver_mer_win.title("Mercadorias Cadastradas")
+    ver_mer_win.geometry("400x300")
+    ver_mer_win.config(bg=COR_FUNDO)
+
+    if not mercadorias:
+        tk.Label(ver_mer_win, text="Nenhuma mercadoria cadastrada.", bg=COR_FUNDO, fg=COR_TEXTO_CLARO).pack(pady=10)
+    else:
+        mercadorias_str = ""
+        for nome, dados in mercadorias.items():
+            mercadorias_str += f"Mercadoria: {nome}\n"
+            mercadorias_str += f"Fornecedor: {dados['fornecedor']}\n"
+            mercadorias_str += "-" * 20 + "\n"
+
+        label_mercadorias = tk.Label(ver_mer_win, text=mercadorias_str, justify=tk.LEFT, font=("Courier", 12), bg=COR_FUNDO, fg=COR_TEXTO_CLARO)
+        label_mercadorias.pack(pady=10, padx=10)
+
+if __name__ == "__main__":
+    janela_principal()
